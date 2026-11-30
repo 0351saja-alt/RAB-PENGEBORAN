@@ -1,0 +1,34 @@
+/** Input biaya per proyek. Kosong (undefined) = belum diisi, dihitung 0 dan diberi peringatan. */
+export interface CostInput {
+  rentalMDPerBulan?: number;
+  gajiPerBulan: Record<string, number | undefined>; // per id jabatan
+  /** Beban tambahan atas gaji (tunjangan, BPJS, THR, dll.) dalam % gaji. */
+  bebanTambahanPersen?: number;
+  /** Konsumsi solar (liter/hari efektif) per rig dan per LV; excavator liter/HM. */
+  solarLiterPerHariRig?: number;
+  solarLiterPerHariLV?: number;
+  solarLiterPerHMExcavator?: number;
+  hargaSolarPerLiter?: number;
+  /** Jam excavator per perpindahan titik (HM). */
+  hmPerMoving?: number;
+  /** null = otomatis dari spasi; true/false = manual override. */
+  excavatorManual: boolean | null;
+  campCateringPerOrangPerHari?: number;
+  /** Biaya lump sum lain (Rp per proyek). */
+  lainLain: { nama: string; nilai?: number }[];
+  /** Total mob + demob (Rp), sampai worksheet mob/demob dibangun. */
+  mobDemob?: number;
+  overheadPersen?: number;
+  contingencyPersen?: number;
+  marginPersen?: number;
+  pajakPersen?: number;
+}
+
+export const DEFAULT_COST_INPUT: CostInput = {
+  gajiPerBulan: {},
+  excavatorManual: null,
+  lainLain: [
+    { nama: 'Sampling' }, { nama: 'Laboratorium' }, { nama: 'HSE & APD' },
+    { nama: 'Site preparation' }, { nama: 'Maintenance' },
+  ],
+};

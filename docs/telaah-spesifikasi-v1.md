@@ -84,5 +84,11 @@ Waktu moving antar titik, setup, dan mob/demob belum termasuk dalam durasi ini.
   minimum 1.000 m berlaku per proyek atau per prospek.
 - **E2 — TERBUKA:** Cash flow dan modal kerja butuh termin pembayaran klien
   (misalnya DP, progres bulanan, retensi). Belum ada.
-- **E3 — TERBUKA:** Urutan overhead, contingency, margin, dan pajak (dasar
-  pengenaannya) perlu disepakati agar tidak terjadi bunga berbunga.
+- **E3 — ASUMSI SEMENTARA:** overhead = % × biaya langsung; contingency = % ×
+  (langsung + overhead); harga = HPP ÷ (1 − margin), yaitu margin atas harga jual;
+  pajak = % × harga sebelum pajak. Perlu konfirmasi, terutama margin atas harga jual
+  vs markup atas biaya (20% margin ≠ 20% markup).
+- **E4 — DIPUTUSKAN 2026-11-30:** harga ditampilkan dalam dua versi: all-in per meter
+  dan rate per meter + mob/demob lump sum. Uji otomatis memastikan total keduanya sama.
+- **E5 — CATATAN:** biaya berbasis waktu dihitung selama durasi pemboran armada;
+  hari mob/demob, setup, dan standby belum termasuk.

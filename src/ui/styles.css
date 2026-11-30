@@ -18,3 +18,12 @@ button { cursor:pointer; } button:hover { border-color:var(--accent); }
 .kpi small { font-size:11px; padding:2px 6px; border-radius:3px; background:#2b3a2b; color:#9fd69f; } .kpi small.bad { background:#3a2522; color:var(--bad); }
 .warn { padding-left:18px; color:#e8c46a; font-size:12px; } .err { color:var(--bad); } .src { color:var(--muted); font-size:11px; }
 button + .field { margin-top:12px; }
+.wide { grid-column:1 / -1; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0 24px; }
+.kpi.big strong { color:var(--accent); font-size:22px; }
+.warnbox { margin:12px 0; padding:10px; border-left:3px solid #e8c46a; background:#2a2618; color:#e8c46a; font-size:12px; }
+.tbl { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--muted); font-weight:500; } .num { text-align:right; font-variant-numeric:tabular-nums; }
+tr.miss td { color:#e8c46a; }

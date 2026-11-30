@@ -4,6 +4,9 @@ import { DEFAULT_INPUT, type DrillingPlanInput, type FleetItem } from '../inputs
 import { DEFAULT_ASSUMPTIONS, type DrillingAssumptions, type MetodeTitik } from '../assumptions/drillingPlan';
 import { RIG_TYPES, type RigTypeId } from '../master-data/rigs';
 import { hitungDrillingPlan } from '../results/drillingPlan';
+import { hitungHarga } from '../results/pricing';
+import { DEFAULT_COST_INPUT, type CostInput } from '../inputs/costs';
+import { CostPanel } from './CostPanel';
 import './styles.css';
 
 const fmt = (n: number, d = 0) => n.toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -12,6 +15,7 @@ const optNum = (v: string) => (v.trim() === '' ? undefined : Number(v));
 export function App() {
   const [inp, setInp] = useState<DrillingPlanInput>({ ...DEFAULT_INPUT, luasHa: 100 });
   const [asm, setAsm] = useState<DrillingAssumptions>(DEFAULT_ASSUMPTIONS);
+  const [cost, setCost] = useState<CostInput>(DEFAULT_COST_INPUT);
   const set = <K extends keyof DrillingPlanInput>(k: K, v: DrillingPlanInput[K]) => setInp((p) => ({ ...p, [k]: v }));
 
   const hasil = useMemo(() => {
@@ -19,12 +23,18 @@ export function App() {
     catch (e) { return { ok: false as const, err: (e as Error).message }; }
   }, [inp, asm]);
 
+  const harga = useMemo(() => {
+    if (!hasil.ok) return { r: null, err: undefined };
+    try { return { r: hitungHarga(inp, asm, hasil.r, cost), err: undefined }; }
+    catch (e) { return { r: null, err: (e as Error).message }; }
+  }, [hasil, inp, asm, cost]);
+
   const setFleet = (i: number, patch: Partial<FleetItem>) =>
     set('armada', inp.armada.map((a, j) => (j === i ? { ...a, ...patch } : a)));
 
   return (
     <div className="app">
-      <header><h1>Drilling Plan</h1><span>RAB Pengeboran Eksplorasi · Modul 1</span></header>
+      <header><h1>Drilling Plan</h1><span>RAB Pengeboran Eksplorasi · Drilling Plan & Harga per Meter</span></header>
       <main>
         <section className="card">
           <h2>Area & grid</h2>
@@ -97,6 +107,8 @@ export function App() {
           </>)}
           <p className="src">Produktivitas default: Jacro 175 = 300, Jacro 200 = 330, MD = 200 m/bulan (spesifikasi v1), dapat diubah per proyek. Tidak dikali jumlah shift.</p>
         </section>
+
+        <CostPanel c={cost} setC={setCost} r={harga.r} err={harga.err} adaMD={inp.armada.some((a) => a.tipe === 'md' && a.jumlah > 0)} />
       </main>
     </div>
   );
