@@ -28,14 +28,15 @@ Area efektif tidak boleh melebihi luas.
 Dibuat dua mode: *otomatis* (dihitung) atau *manual override*. Hasil selalu
 menampilkan nilai yang dipakai dan sumbernya, agar tidak ada dua angka berbeda.
 
-### A4. Basis produktivitas "m/bulan" — TERBUKA
+### A4. Basis produktivitas "m/bulan" — DIPUTUSKAN 2026-11-30
 Tidak jelas apakah 300 m/bulan berarti per 30 hari kalender atau per 26 hari efektif,
 dan apakah sudah untuk 1 shift atau 2 shift.
 Kesalahan di sini langsung menggeser jumlah rig dan durasi.
 
-**Asumsi sementara di kode:** 1 bulan = 26 hari efektif (= 30 hari kalender),
-produktivitas per rig per bulan sudah final (tidak dikali jumlah shift).
-Faktor shift disediakan sebagai parameter, default 1.
+**Keputusan pengguna:** angka m/bulan per rig sudah final (tidak dikali jumlah shift)
+dan dapat diubah per proyek sesuai kondisi lokasi (misalnya data ketebalan).
+Kode: 1 bulan = 26 hari efektif; override per tipe rig di input proyek, dengan kolom
+"dasar penyesuaian". Parameter faktor shift dihapus agar tidak ada penyesuaian ganda.
 
 ### A5. Produktivitas tunggal untuk semua kedalaman & topografi — CATATAN
 Laju bor nyata turun seiring kedalaman, litologi keras, dan akses sulit. Angka flat

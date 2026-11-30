@@ -24,9 +24,10 @@ export function hariEfektif(hariKalender: number, efektifPerBulan: number, kalen
   return (hariKalender * efektifPerBulan) / kalenderPerBulan;
 }
 
-/** Produktivitas harian per rig (m/hari efektif). */
-export function produktivitasHarian(mPerBulan: number, efektifPerBulan: number, faktorShift: number): number {
-  return (mPerBulan / efektifPerBulan) * faktorShift;
+/** Produktivitas harian per rig (m/hari efektif). m/bulan sudah final, tidak dikali jumlah shift (A4). */
+export function produktivitasHarian(mPerBulan: number, efektifPerBulan: number): number {
+  assertPositive({ efektifPerBulan });
+  return mPerBulan / efektifPerBulan;
 }
 
 export function kebutuhanRig(totalM: number, mPerHari: number, hariEfektifTarget: number): number {

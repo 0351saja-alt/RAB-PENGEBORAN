@@ -25,6 +25,10 @@ export interface DrillingPlanInput {
   /** Armada yang dipilih (mixed fleet), untuk menghitung durasi aktual. */
   armada: FleetItem[];
   jumlahShift: number;
+  /** Produktivitas per proyek (m/bulan per rig). Kosong = default master data. */
+  produktivitasOverride: Partial<Record<RigTypeId, number>>;
+  /** Dasar penyesuaian produktivitas, misalnya data ketebalan/litologi lokasi. */
+  alasanProduktivitas: string;
   topografi: string;
   akses: string;
 }
@@ -40,6 +44,8 @@ export const DEFAULT_INPUT: DrillingPlanInput = {
   tipeRigAcuan: 'jacro-175',
   armada: [{ tipe: 'jacro-175', jumlah: 1 }],
   jumlahShift: 1,
+  produktivitasOverride: {},
+  alasanProduktivitas: '',
   topografi: '',
   akses: '',
 };

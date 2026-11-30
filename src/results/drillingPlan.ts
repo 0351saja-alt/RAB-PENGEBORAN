@@ -1,6 +1,6 @@
 import type { DrillingPlanInput } from '../inputs/drillingPlan';
 import type { DrillingAssumptions } from '../assumptions/drillingPlan';
-import { getRig } from '../master-data/rigs';
+import { getRig, type RigTypeId } from '../master-data/rigs';
 import * as f from '../formulas/drillingPlan';
 
 export type Sumber = 'otomatis' | 'manual';
@@ -56,8 +56,17 @@ export function hitungDrillingPlan(inp: DrillingPlanInput, asm: DrillingAssumpti
   }
 
   const hariEfektifTarget = f.hariEfektif(inp.targetDurasiHariKalender, asm.hariEfektifPerBulan, asm.hariKalenderPerBulan);
-  const harian = (tipe: DrillingPlanInput['tipeRigAcuan']) =>
-    f.produktivitasHarian(getRig(tipe).data.produktivitasMPerBulan, asm.hariEfektifPerBulan, asm.faktorShift);
+  const produktivitasDipakai = (tipe: RigTypeId) =>
+    inp.produktivitasOverride[tipe] ?? getRig(tipe).data.produktivitasMPerBulan;
+  const harian = (tipe: RigTypeId) => f.produktivitasHarian(produktivitasDipakai(tipe), asm.hariEfektifPerBulan);
+  const tipeDipakai = new Set<RigTypeId>([inp.tipeRigAcuan, ...inp.armada.map((a) => a.tipe)]);
+  for (const t of tipeDipakai) {
+    const v = produktivitasDipakai(t);
+    if (!(v > 0)) throw new Error(`Produktivitas ${getRig(t).nama} harus > 0`);
+    if (inp.produktivitasOverride[t] != null && !inp.alasanProduktivitas.trim()) {
+      peringatan.push(`Produktivitas ${getRig(t).nama} diubah tanpa alasan; isi dasar penyesuaiannya.`);
+    }
+  }
 
   const rigDibutuhkan = f.kebutuhanRig(totalMeter, harian(inp.tipeRigAcuan), hariEfektifTarget);
 

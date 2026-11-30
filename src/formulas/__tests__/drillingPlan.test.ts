@@ -15,7 +15,7 @@ describe('jumlah titik', () => {
 
 describe('kebutuhan rig dan durasi', () => {
   it('26 hari efektif dari 30 hari kalender', () => expect(f.hariEfektif(30, 26, 30)).toBe(26));
-  it('Jacro 175 = 300/26 m per hari', () => expect(f.produktivitasHarian(300, 26, 1)).toBeCloseTo(11.538, 3));
+  it('Jacro 175 = 300/26 m per hari', () => expect(f.produktivitasHarian(300, 26)).toBeCloseTo(11.538, 3));
   it('300 m dalam 30 hari = 1 rig Jacro 175', () => expect(f.kebutuhanRig(300, 300 / 26, 26)).toBe(1));
   it('301 m dalam 30 hari = 2 rig Jacro 175', () => expect(f.kebutuhanRig(301, 300 / 26, 26)).toBe(2));
 });
@@ -35,6 +35,18 @@ describe('hitungDrillingPlan', () => {
     expect(r.kapasitasHarianArmada).toBeCloseTo(630 / 26, 6);
     expect(r.durasiHariKalender).toBeCloseTo((1000 / 630) * 30, 6);
     expect(r.sumberMeter).toBe('manual');
+  });
+  it('produktivitas per proyek menggantikan default', () => {
+    const r = hitungDrillingPlan(
+      { ...DEFAULT_INPUT, luasHa: 100, produktivitasOverride: { 'jacro-175': 250 }, alasanProduktivitas: 'Ketebalan laterit tebal' },
+      DEFAULT_ASSUMPTIONS,
+    );
+    expect(r.rigDibutuhkan).toBe(32); // 8000 / 250 = 32
+    expect(r.peringatan.some((p) => p.includes('tanpa alasan'))).toBe(false);
+  });
+  it('override tanpa alasan memberi peringatan', () => {
+    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, luasHa: 1, produktivitasOverride: { 'jacro-175': 250 } }, DEFAULT_ASSUMPTIONS);
+    expect(r.peringatan.some((p) => p.includes('tanpa alasan'))).toBe(true);
   });
   it('area efektif tidak boleh melebihi luas', () => {
     const r = hitungDrillingPlan({ ...DEFAULT_INPUT, luasHa: 1, areaEfektifHa: 2 }, DEFAULT_ASSUMPTIONS);

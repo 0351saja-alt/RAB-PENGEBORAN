@@ -58,7 +58,16 @@ export function App() {
             </div>
           </Field>
           <Field label="Jumlah shift"><Num value={inp.jumlahShift} onChange={(v) => set('jumlahShift', v ?? 1)} /></Field>
-          <Field label="Faktor produktivitas shift" hint="Belum dikonfirmasi; 1 = m/bulan sudah final"><Num value={asm.faktorShift} onChange={(v) => setAsm({ ...asm, faktorShift: v ?? 1 })} /></Field>
+          <h3>Produktivitas proyek (m/bulan per rig)</h3>
+          {RIG_TYPES.map((r) => (
+            <Field key={r.id} label={r.nama} hint={`Default ${r.data.produktivitasMPerBulan}; kosong = default`}>
+              <Num value={inp.produktivitasOverride[r.id as RigTypeId]}
+                onChange={(v) => set('produktivitasOverride', { ...inp.produktivitasOverride, [r.id]: v })} />
+            </Field>
+          ))}
+          <Field label="Dasar penyesuaian produktivitas" hint="Mis. data ketebalan, litologi">
+            <input value={inp.alasanProduktivitas} onChange={(e) => set('alasanProduktivitas', e.target.value)} />
+          </Field>
           <Field label="Rig acuan kebutuhan">
             <RigSelect value={inp.tipeRigAcuan} onChange={(v) => set('tipeRigAcuan', v)} />
           </Field>
@@ -86,7 +95,7 @@ export function App() {
             <Kpi label="Durasi armada" value={`${fmt(hasil.r.durasiHariKalender, 1)} hari kalender`} tag={hasil.r.memenuhiTarget ? 'sesuai target' : 'lewat target'} warn={!hasil.r.memenuhiTarget} />
             <ul className="warn">{hasil.r.peringatan.map((p) => <li key={p}>{p}</li>)}</ul>
           </>)}
-          <p className="src">Produktivitas: Jacro 175 = 300, Jacro 200 = 330, MD = 200 m/bulan (spesifikasi v1).</p>
+          <p className="src">Produktivitas default: Jacro 175 = 300, Jacro 200 = 330, MD = 200 m/bulan (spesifikasi v1), dapat diubah per proyek. Tidak dikali jumlah shift.</p>
         </section>
       </main>
     </div>
