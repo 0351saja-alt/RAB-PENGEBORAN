@@ -23,6 +23,14 @@ export function CostPanel({ c, setC, r, err, adaMD }: Props) {
     <section className="card">
       <h2>Equipment & operasional</h2>
       <p className="src">Rental Jacro {rp(TARIF.rentalJacroPerBulan.data)}/bln · tools 20% · LV {rp(TARIF.lvPerBulan.data)}/bln · excavator {rp(TARIF.excavatorPerHM.data)}/HM</p>
+      <F label="Rental Jacro proyek ini (Rp/unit/bulan)" hint={`Kosong = ${rp(TARIF.rentalJacroPerBulan.data)}`}><N v={c.rentalJacroProyekPerBulan} on={(v) => upd('rentalJacroProyekPerBulan', v)} /></F>
+      <label className="check"><input type="checkbox" checked={c.rentalTermasukTools} onChange={(e) => upd('rentalTermasukTools', e.target.checked)} /> Tools sudah termasuk rental</label>
+      <div className="field"><span>Personel sudah termasuk rental</span>
+        {JABATAN.filter((j) => j.basis === 'per-rig-shift').map((j) => (
+          <label key={j.id} className="check"><input type="checkbox" checked={c.personelTermasukRental.includes(j.id)}
+            onChange={(e) => upd('personelTermasukRental', e.target.checked ? [...c.personelTermasukRental, j.id] : c.personelTermasukRental.filter((x) => x !== j.id))} /> {j.nama}</label>
+        ))}
+      </div>
       {adaMD && <F label="Rental MD (Rp/bulan)"><N v={c.rentalMDPerBulan} on={(v) => upd('rentalMDPerBulan', v)} /></F>}
       <F label="Harga solar industri (Rp/liter)" hint="Isi dari sumber resmi + tanggal"><N v={c.hargaSolarPerLiter} on={(v) => upd('hargaSolarPerLiter', v)} /></F>
       <F label="Solar rig (liter/hari efektif)"><N v={c.solarLiterPerHariRig} on={(v) => upd('solarLiterPerHariRig', v)} /></F>

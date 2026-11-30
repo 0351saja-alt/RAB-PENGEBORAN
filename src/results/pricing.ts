@@ -45,10 +45,10 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
   for (const a of inp.armada) {
     if (a.jumlah <= 0) continue;
     const isMD = a.tipe === 'md';
-    const rental = isMD ? need('Rental MD per bulan', c.rentalMDPerBulan) : TARIF.rentalJacroPerBulan.data;
+    const rental = isMD ? need('Rental MD per bulan', c.rentalMDPerBulan) : (c.rentalJacroProyekPerBulan ?? TARIF.rentalJacroPerBulan.data);
     const nama = a.tipe === 'md' ? 'MD' : a.tipe === 'jacro-175' ? 'Jacro 175' : 'Jacro 200';
     add('Equipment', `Rental ${nama}`, `${a.jumlah} unit × ${bulan.toFixed(2)} bln`, rental * a.jumlah * bulan, !(isMD && c.rentalMDPerBulan == null));
-    add('Equipment', `Tools ${nama} (20% rental)`, '', rental * TARIF.toolsPersenRental.data * a.jumlah * bulan, !(isMD && c.rentalMDPerBulan == null));
+    if (!c.rentalTermasukTools) add('Equipment', `Tools ${nama} (20% rental)`, '', rental * TARIF.toolsPersenRental.data * a.jumlah * bulan, !(isMD && c.rentalMDPerBulan == null));
   }
 
   // Manpower
@@ -59,6 +59,10 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
     const n = jumlahPersonel(j.jumlahPerBasis, j.basis, rig, inp.jumlahShift, lv);
     if (n === 0) continue;
     totalPersonel += n;
+    if (c.personelTermasukRental.includes(j.id)) {
+      add('Manpower', `${j.nama} (termasuk rental)`, `${n} org`, 0);
+      continue;
+    }
     const gaji = need(`Gaji ${j.nama}`, c.gajiPerBulan[j.id]);
     add('Manpower', j.nama, `${n} org × ${bulan.toFixed(2)} bln`, n * gaji * beban * bulan, c.gajiPerBulan[j.id] != null);
   }

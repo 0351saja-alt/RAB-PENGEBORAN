@@ -55,6 +55,15 @@ describe('hitungHarga', () => {
     expect(tools.nilai).toBeCloseTo(rental.nilai * 0.2);
   });
 
+  it('rental proyek Rp45 jt termasuk driller & tools', () => {
+    const r = hitungHarga(plan, DEFAULT_ASSUMPTIONS, r0, { ...lengkap, rentalJacroProyekPerBulan: 45_000_000, rentalTermasukTools: true, personelTermasukRental: ['driller'] });
+    const bulan = r0.durasiHariKalender / 30;
+    expect(r.rincian.find((x) => x.item === 'Rental Jacro 175')!.nilai).toBeCloseTo(45_000_000 * 2 * bulan);
+    expect(r.rincian.some((x) => x.item.startsWith('Tools'))).toBe(false);
+    expect(r.rincian.find((x) => x.item.startsWith('Driller'))!.nilai).toBe(0);
+    expect(r.totalPersonel).toBe(18); // tetap dihitung untuk camp
+  });
+
   it('total all-in = total versi terpisah (tanpa double counting)', () => {
     const r = hitungHarga(plan, DEFAULT_ASSUMPTIONS, r0, lengkap);
     expect(r.allIn.hargaSebelumPajak).toBeCloseTo(r.terpisah.rate.hargaSebelumPajak + r.terpisah.mobDemob.hargaSebelumPajak, 4);

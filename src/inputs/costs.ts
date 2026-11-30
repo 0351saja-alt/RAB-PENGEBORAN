@@ -1,6 +1,12 @@
 /** Input biaya per proyek. Kosong (undefined) = belum diisi, dihitung 0 dan diberi peringatan. */
 export interface CostInput {
   rentalMDPerBulan?: number;
+  /** Harga rental Jacro yang didapat untuk proyek ini (Rp/unit/bulan). Kosong = master data. */
+  rentalJacroProyekPerBulan?: number;
+  /** Tools sudah termasuk dalam harga rental (tidak dikenakan 20%). */
+  rentalTermasukTools: boolean;
+  /** Jabatan yang gajinya sudah termasuk dalam harga rental (id jabatan). */
+  personelTermasukRental: string[];
   gajiPerBulan: Record<string, number | undefined>; // per id jabatan
   /** Beban tambahan atas gaji (tunjangan, BPJS, THR, dll.) dalam % gaji. */
   bebanTambahanPersen?: number;
@@ -41,6 +47,8 @@ export interface CostInput {
 export const DEFAULT_COST_INPUT: CostInput = {
   gajiPerBulan: {},
   excavatorManual: null,
+  rentalTermasukTools: false,
+  personelTermasukRental: [],
   air: { jalur: 'per-rig', watermanPerTransitPerShift: 1 },
   lainLain: [
     { nama: 'Sampling' }, { nama: 'Laboratorium' }, { nama: 'HSE & APD' },
