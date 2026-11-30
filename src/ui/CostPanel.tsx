@@ -11,6 +11,7 @@ interface Props { c: CostInput; setC: (c: CostInput) => void; r: PricingResult |
 
 export function CostPanel({ c, setC, r, err, adaMD }: Props) {
   const upd = <K extends keyof CostInput>(k: K, v: CostInput[K]) => setC({ ...c, [k]: v });
+  const updAir = (p: Partial<CostInput['air']>) => setC({ ...c, air: { ...c.air, ...p } });
   return (<>
     <section className="card">
       <h2>Manpower</h2>
@@ -44,6 +45,25 @@ export function CostPanel({ c, setC, r, err, adaMD }: Props) {
         <F key={i} label={l.nama}><N v={l.nilai} on={(v) => upd('lainLain', c.lainLain.map((x, j) => (j === i ? { ...x, nilai: v } : x)))} /></F>
       ))}
       <F label="Mob + demob (Rp)" hint="Sementara lump sum; worksheet menyusul"><N v={c.mobDemob} on={(v) => upd('mobDemob', v)} /></F>
+    </section>
+
+    <section className="card">
+      <h2>Suplai air</h2>
+      <F label="Jarak sumber air ke rig (m)"><N v={c.air.jarakSumberAirM} on={(v) => updAir({ jarakSumberAirM: v })} /></F>
+      <F label="Jangkauan per pompa (m)" hint="Sesuai spek pompa & beda elevasi"><N v={c.air.jangkauanPerPompaM} on={(v) => updAir({ jangkauanPerPompaM: v })} /></F>
+      <F label="Jalur air">
+        <select value={c.air.jalur} onChange={(e) => updAir({ jalur: e.target.value as 'per-rig' | 'bersama' })}>
+          <option value="per-rig">Per rig (tiap rig jalur sendiri)</option>
+          <option value="bersama">Satu jalur untuk semua rig</option>
+        </select>
+      </F>
+      <F label="Waterman per titik transit per shift"><N v={c.air.watermanPerTransitPerShift} on={(v) => updAir({ watermanPerTransitPerShift: v ?? 0 })} /></F>
+      {r?.air && <p className="src">Per jalur: 1 pompa sedot + 1 pompa suplai + {r.air.transitPerJalur} transit · total {r.air.pompa} pompa, {r.air.bak} bak, {r.air.waterman} waterman, {r.air.panjangSelangM.toLocaleString('id-ID')} m selang</p>}
+      <F label="Rental pompa (Rp/unit/bulan)"><N v={c.air.pompaPerBulan} on={(v) => updAir({ pompaPerBulan: v })} /></F>
+      <F label="Bak transit (Rp/unit)"><N v={c.air.bakPerUnit} on={(v) => updAir({ bakPerUnit: v })} /></F>
+      <F label="Selang (Rp/m)"><N v={c.air.selangPerM} on={(v) => updAir({ selangPerM: v })} /></F>
+      <F label="Solar pompa (liter/hari)"><N v={c.air.solarLiterPerHariPompa} on={(v) => updAir({ solarLiterPerHariPompa: v })} /></F>
+      <GajiField label="Waterman" value={c.air.gajiWaterman} onChange={(v) => updAir({ gajiWaterman: v })} />
     </section>
 
     <section className="card">

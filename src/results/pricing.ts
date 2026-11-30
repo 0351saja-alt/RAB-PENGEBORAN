@@ -4,6 +4,7 @@ import type { CostInput } from '../inputs/costs';
 import type { DrillingPlanResult } from './drillingPlan';
 import { TARIF } from '../master-data/costs';
 import { JABATAN } from '../master-data/manpower';
+import { kebutuhanAir, type KebutuhanAir } from '../formulas/water';
 import { billableMeter, jumlahPersonel, lapisanHarga, type Lapisan } from '../formulas/pricing';
 
 export interface BarisBiaya { kelompok: string; item: string; qty: string; nilai: number; lengkap: boolean }
@@ -14,6 +15,7 @@ export interface PricingResult {
   jumlahLV: number;
   totalPersonel: number;
   excavatorAktif: boolean;
+  air: KebutuhanAir | null;
   rincian: BarisBiaya[];
   biayaLangsungTanpaMob: number;
   mobDemob: number;
@@ -84,6 +86,26 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
   add('Operasional', 'Solar LV', `${lv} LV × ${hariKal.toFixed(1)} hari`, lv * hariKal * lLV * harga, c.solarLiterPerHariLV != null && c.hargaSolarPerLiter != null);
   if (excavatorAktif) add('Operasional', 'Solar excavator', `${hmTotal} HM`, hmTotal * lEx * harga, c.solarLiterPerHMExcavator != null && c.hargaSolarPerLiter != null);
 
+  // Suplai air
+  let air: KebutuhanAir | null = null;
+  const a = c.air;
+  if (rig > 0) {
+    const jarak = need('Jarak sumber air (m)', a.jarakSumberAirM);
+    const jangkauan = a.jangkauanPerPompaM;
+    if (jangkauan == null) belumLengkap.push('Jangkauan per pompa (m)');
+    air = kebutuhanAir(jarak, jangkauan ?? Math.max(jarak, 1), a.jalur === 'per-rig' ? rig : 1, a.watermanPerTransitPerShift, inp.jumlahShift);
+    const ok = (v?: number) => v != null;
+    add('Suplai air', 'Pompa (sedot + suplai + transit)', `${air.pompa} unit × ${bulan.toFixed(2)} bln`, air.pompa * need('Rental pompa (Rp/unit/bulan)', a.pompaPerBulan) * bulan, ok(a.pompaPerBulan));
+    if (air.bak > 0) add('Suplai air', 'Bak transit', `${air.bak} unit`, air.bak * need('Bak (Rp/unit)', a.bakPerUnit), ok(a.bakPerUnit));
+    add('Suplai air', 'Selang', `${air.panjangSelangM.toLocaleString('id-ID')} m`, air.panjangSelangM * need('Selang (Rp/m)', a.selangPerM), ok(a.selangPerM));
+    const lP = need('Solar pompa (liter/hari)', a.solarLiterPerHariPompa);
+    add('Suplai air', 'Solar pompa', `${air.pompa} pompa × ${hariEf.toFixed(1)} hari ef.`, air.pompa * hariEf * lP * harga, ok(a.solarLiterPerHariPompa) && c.hargaSolarPerLiter != null);
+    if (air.waterman > 0) {
+      totalPersonel += air.waterman;
+      add('Manpower', 'Waterman (transit)', `${air.waterman} org × ${bulan.toFixed(2)} bln`, air.waterman * need('Gaji Waterman', a.gajiWaterman) * beban * bulan, ok(a.gajiWaterman));
+    }
+  }
+
   // Camp & catering (semua personel, hari kalender)
   const camp = need('Mess/camp & catering 3×/hari (Rp/orang/hari)', c.campCateringPerOrangPerHari);
   add('Operasional', 'Mess/camp & catering', `${totalPersonel} org × ${hariKal.toFixed(1)} hari`, totalPersonel * hariKal * camp, c.campCateringPerOrangPerHari != null);
@@ -105,7 +127,7 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
   const terpisah = { rate: perM(L(biayaLangsungTanpaMob)), mobDemob: L(mobDemob) };
 
   return {
-    bulanProyek: bulan, jumlahRig: rig, jumlahLV: lv, totalPersonel, excavatorAktif, rincian,
+    bulanProyek: bulan, jumlahRig: rig, jumlahLV: lv, totalPersonel, excavatorAktif, air, rincian,
     biayaLangsungTanpaMob, mobDemob, meterAktual, meterBillable, allIn, terpisah,
     hppPerMeterAktual: meterAktual > 0 ? allIn.hpp / meterAktual : 0,
     belumLengkap,

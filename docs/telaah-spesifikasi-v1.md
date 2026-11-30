@@ -92,3 +92,16 @@ Waktu moving antar titik, setup, dan mob/demob belum termasuk dalam durasi ini.
   dan rate per meter + mob/demob lump sum. Uji otomatis memastikan total keduanya sama.
 - **E5 — CATATAN:** biaya berbasis waktu dihitung selama durasi pemboran armada;
   hari mob/demob, setup, dan standby belum termasuk.
+
+## F. Suplai air (instruksi pengguna 2026-11-30)
+
+Per jalur: 1 pompa sedot dekat mesin + 1 pompa suplai dari sungai. Jika jarak jauh,
+ditambah pompa transit, bak, dan waterman.
+
+- **F1 — ASUMSI SEMENTARA:** `transit = ceil(jarak / jangkauan_per_pompa) − 1`; satu bak
+  per titik transit; waterman = transit × (waterman per transit per shift) × shift.
+- **F2 — ASUMSI SEMENTARA:** default satu jalur air per rig; bisa diubah ke satu jalur bersama.
+- **F3 — CATATAN:** jangkauan pompa sangat dipengaruhi beda elevasi (head), bukan hanya
+  jarak datar. Nilai jangkauan diisi pengguna sesuai spek pompa dan kondisi lapangan.
+- **F4 — TERBUKA:** apakah pompa sudah termasuk dalam "tools 20%"? Jika ya, biaya pompa
+  di modul air terhitung ganda dan harus dinolkan.

@@ -18,6 +18,20 @@ export interface CostInput {
   lainLain: { nama: string; nilai?: number }[];
   /** Total mob + demob (Rp), sampai worksheet mob/demob dibangun. */
   mobDemob?: number;
+  /** Suplai air. */
+  air: {
+    jarakSumberAirM?: number;
+    /** Jarak maksimum yang dapat dilayani satu pompa (m), sesuai spesifikasi pompa & beda elevasi. */
+    jangkauanPerPompaM?: number;
+    /** per-rig = tiap rig punya jalur air sendiri; bersama = satu jalur untuk semua rig. */
+    jalur: 'per-rig' | 'bersama';
+    watermanPerTransitPerShift: number;
+    pompaPerBulan?: number;
+    bakPerUnit?: number;
+    selangPerM?: number;
+    solarLiterPerHariPompa?: number;
+    gajiWaterman?: number;
+  };
   overheadPersen?: number;
   contingencyPersen?: number;
   marginPersen?: number;
@@ -27,6 +41,7 @@ export interface CostInput {
 export const DEFAULT_COST_INPUT: CostInput = {
   gajiPerBulan: {},
   excavatorManual: null,
+  air: { jalur: 'per-rig', watermanPerTransitPerShift: 1 },
   lainLain: [
     { nama: 'Sampling' }, { nama: 'Laboratorium' }, { nama: 'HSE & APD' },
     { nama: 'Site preparation' }, { nama: 'Maintenance' },
