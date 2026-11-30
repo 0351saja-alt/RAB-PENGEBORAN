@@ -7,6 +7,10 @@ import { hitungDrillingPlan } from '../results/drillingPlan';
 import { hitungHarga } from '../results/pricing';
 import { DEFAULT_COST_INPUT, type CostInput } from '../inputs/costs';
 import { CostPanel } from './CostPanel';
+import { QuotationPanel } from './QuotationPanel';
+import { TEMPLATE_JACRO175, type QuotationInput } from '../inputs/quotation';
+import { hitungPenawaran } from '../results/quotation';
+import { CONTOH_COST, CONTOH_PLAN } from '../inputs/contohJacro175';
 import './styles.css';
 
 const fmt = (n: number, d = 0) => n.toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -16,6 +20,9 @@ export function App() {
   const [inp, setInp] = useState<DrillingPlanInput>(DEFAULT_INPUT);
   const [asm, setAsm] = useState<DrillingAssumptions>(DEFAULT_ASSUMPTIONS);
   const [cost, setCost] = useState<CostInput>(DEFAULT_COST_INPUT);
+  const [quo, setQuo] = useState<QuotationInput>(TEMPLATE_JACRO175);
+  const muatContoh = () => { setInp(CONTOH_PLAN); setCost(CONTOH_COST); setQuo(TEMPLATE_JACRO175); setAsm(DEFAULT_ASSUMPTIONS); };
+  const kosongkan = () => { setInp(DEFAULT_INPUT); setCost(DEFAULT_COST_INPUT); setQuo(TEMPLATE_JACRO175); setAsm(DEFAULT_ASSUMPTIONS); };
   const set = <K extends keyof DrillingPlanInput>(k: K, v: DrillingPlanInput[K]) => setInp((p) => ({ ...p, [k]: v }));
 
   const hasil = useMemo(() => {
@@ -29,12 +36,18 @@ export function App() {
     catch (e) { return { r: null, err: (e as Error).message }; }
   }, [hasil, inp, asm, cost]);
 
+  const penawaran = useMemo(() => {
+    try { return { r: hitungPenawaran(inp, asm, cost, quo), err: undefined }; }
+    catch (e) { return { r: null, err: (e as Error).message }; }
+  }, [inp, asm, cost, quo]);
+
   const setFleet = (i: number, patch: Partial<FleetItem>) =>
     set('armada', inp.armada.map((a, j) => (j === i ? { ...a, ...patch } : a)));
 
   return (
     <div className="app">
-      <header><h1>Drilling Plan</h1><span>RAB Pengeboran Eksplorasi · Drilling Plan & Harga per Meter</span></header>
+      <header><h1>Drilling Plan</h1><span>RAB Pengeboran Eksplorasi · Drilling Plan, Harga per Meter & Penawaran</span>
+        <div className="toolbar"><button onClick={muatContoh}>Muat contoh Jacro 175</button><button onClick={kosongkan}>Kosongkan</button></div></header>
       <main>
         <section className="card">
           <h2>Area & grid</h2>
@@ -123,6 +136,8 @@ export function App() {
         </section>
 
         <CostPanel c={cost} setC={setCost} r={harga.r} err={harga.err} adaMD={inp.armada.some((a) => a.tipe === 'md' && a.jumlah > 0)} />
+
+        <QuotationPanel q={quo} setQ={setQuo} r={penawaran.r} err={penawaran.err} />
       </main>
     </div>
   );

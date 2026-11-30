@@ -17,6 +17,22 @@ export function CostPanel({ c, setC, r, err, adaMD }: Props) {
       <h2>Manpower</h2>
       {JABATAN.map((j) => <GajiField key={j.id} label={j.nama} value={c.gajiPerBulan[j.id]}
         onChange={(v) => upd('gajiPerBulan', { ...c.gajiPerBulan, [j.id]: v })} />)}
+      <h3>Personel tambahan (di luar komposisi baku)</h3>
+      {c.personelTambahan.map((p, i) => {
+        const set = (patch: Partial<typeof p>) => upd('personelTambahan', c.personelTambahan.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+        return (
+          <div key={i} className="field">
+            <div className="row">
+              <input aria-label="Nama jabatan" value={p.nama} onChange={(e) => set({ nama: e.target.value })} />
+              <input aria-label="Jumlah" type="number" value={p.jumlah} onChange={(e) => set({ jumlah: Number(e.target.value) })} />
+              <button aria-label="Hapus" onClick={() => upd('personelTambahan', c.personelTambahan.filter((_, j) => j !== i))}>✕</button>
+            </div>
+            <label className="check"><input type="checkbox" checked={p.perRig} onChange={(e) => set({ perRig: e.target.checked })} /> Jumlah per rig</label>
+            <GajiField label={p.nama || 'personel'} value={p.gaji} onChange={(v) => set({ gaji: v })} />
+          </div>
+        );
+      })}
+      <button onClick={() => upd('personelTambahan', [...c.personelTambahan, { nama: 'TL', jumlah: 1, perRig: true }])}>+ Tambah personel</button>
       <F label="Beban tambahan (% gaji)" hint="Tunjangan, BPJS, THR, dll."><N v={c.bebanTambahanPersen} on={(v) => upd('bebanTambahanPersen', v)} /></F>
     </section>
 

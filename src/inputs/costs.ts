@@ -8,6 +8,8 @@ export interface CostInput {
   /** Jabatan yang gajinya sudah termasuk dalam harga rental (id jabatan). */
   personelTermasukRental: string[];
   gajiPerBulan: Record<string, number | undefined>; // per id jabatan
+  /** Personel di luar komposisi baku (mis. TL). perRig = jumlah dikali jumlah rig. */
+  personelTambahan: { nama: string; jumlah: number; perRig: boolean; gaji?: number }[];
   /** Beban tambahan atas gaji (tunjangan, BPJS, THR, dll.) dalam % gaji. */
   bebanTambahanPersen?: number;
   /** Konsumsi solar (liter/hari efektif) per rig dan per LV; excavator liter/HM. */
@@ -51,6 +53,7 @@ export interface CostInput {
 
 export const DEFAULT_COST_INPUT: CostInput = {
   gajiPerBulan: {},
+  personelTambahan: [],
   excavatorManual: null,
   rentalTermasukTools: false,
   lvTermasukDriver: false,

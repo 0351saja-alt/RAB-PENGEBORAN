@@ -71,6 +71,14 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
     add('Manpower', j.nama, `${n} org × ${bulan.toFixed(2)} bln`, n * gaji * beban * bulan, c.gajiPerBulan[j.id] != null);
   }
 
+  for (const p of c.personelTambahan) {
+    const n = p.perRig ? p.jumlah * rig : p.jumlah;
+    if (n <= 0) continue;
+    totalPersonel += n;
+    const gaji = need(`Gaji ${p.nama}`, p.gaji);
+    add('Manpower', `${p.nama} (tambahan)`, `${n} org × ${bulan.toFixed(2)} bln`, n * gaji * beban * bulan, p.gaji != null);
+  }
+
   // LV (unit saja; driver di manpower, BBM di bawah)
   add('Operasional', c.lvTermasukDriver ? 'LV 4x4 (termasuk driver, tanpa BBM)' : 'LV 4x4 (tanpa driver & BBM)', `${lv} unit`, lv * TARIF.lvPerBulan.data * bulan);
 

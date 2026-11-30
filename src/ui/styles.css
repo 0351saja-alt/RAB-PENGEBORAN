@@ -33,3 +33,15 @@ th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); 
 th { color:var(--muted); font-weight:500; } .num { text-align:right; font-variant-numeric:tabular-nums; }
 tr.miss td { color:#e8c46a; }
 .check { display:flex; gap:8px; align-items:center; margin:4px 0 8px; font-size:13px; } .check input { width:auto; }
+.qhead { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; }
+.qhead h2 { margin:0; }
+.quotation thead th { background:#6b5310; color:#fff3d6; }
+.quotation tr.grp td { background:#22302b; font-weight:600; color:var(--brand-orange); }
+.quotation tr.tot td { background:#6b5310; color:#fff3d6; font-weight:700; }
+.quotation td.calc { background:rgba(46,125,50,.12); }
+.quotation td.neg { color:var(--bad); }
+.quotation td.rem { white-space:normal; min-width:220px; color:var(--muted); font-size:12px; }
+input.cell { width:120px; padding:4px 6px; text-align:right; }
+.potongan { flex-wrap:wrap; } .potongan .field { flex:1 1 160px; }
+.toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+.toolbar button { background:var(--brand-orange); color:#1b1b1b; border:0; font-weight:600; }
