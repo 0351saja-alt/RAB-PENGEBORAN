@@ -30,7 +30,7 @@ describe('komposisi personel', () => {
 });
 
 describe('hitungHarga', () => {
-  const plan = { ...DEFAULT_INPUT, luasHa: 100, armada: [{ tipe: 'jacro-175' as const, jumlah: 2 }] };
+  const plan = { ...DEFAULT_INPUT, basis: 'luas' as const, targetMeterManual: undefined, luasHa: 100, armada: [{ tipe: 'jacro-175' as const, jumlah: 2 }] };
   const r0 = hitungDrillingPlan(plan, DEFAULT_ASSUMPTIONS);
   const lengkap: CostInput = {
     ...DEFAULT_COST_INPUT,

@@ -13,7 +13,7 @@ const fmt = (n: number, d = 0) => n.toLocaleString('id-ID', { maximumFractionDig
 const optNum = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
 export function App() {
-  const [inp, setInp] = useState<DrillingPlanInput>({ ...DEFAULT_INPUT, luasHa: 100 });
+  const [inp, setInp] = useState<DrillingPlanInput>(DEFAULT_INPUT);
   const [asm, setAsm] = useState<DrillingAssumptions>(DEFAULT_ASSUMPTIONS);
   const [cost, setCost] = useState<CostInput>(DEFAULT_COST_INPUT);
   const set = <K extends keyof DrillingPlanInput>(k: K, v: DrillingPlanInput[K]) => setInp((p) => ({ ...p, [k]: v }));
@@ -38,12 +38,24 @@ export function App() {
       <main>
         <section className="card">
           <h2>Area & grid</h2>
+          <Field label="Patokan perencanaan">
+            <select value={inp.basis} onChange={(e) => set('basis', e.target.value as DrillingPlanInput['basis'])}>
+              <option value="target-meter">Target meter (titik = meter ÷ kedalaman)</option>
+              <option value="luas">Luas area (titik dari luas & spasi)</option>
+            </select>
+          </Field>
           <Field label="Lokasi proyek"><input value={inp.lokasi} onChange={(e) => set('lokasi', e.target.value)} /></Field>
+          {inp.basis === 'target-meter' && <>
+          <Field label="Target meter" hint="Patokan utama"><Num value={inp.targetMeterManual} onChange={(v) => set('targetMeterManual', v)} /></Field>
+          </>}
+          {inp.basis === 'luas' && <>
           <Field label="Luas (ha)"><Num value={inp.luasHa} onChange={(v) => set('luasHa', v ?? 0)} /></Field>
           <Field label="Area efektif (ha)" hint="Kosong = sama dengan luas"><Num value={inp.areaEfektifHa} onChange={(v) => set('areaEfektifHa', v)} /></Field>
+          </>}
           <Field label="Spasi X (m)"><Num value={inp.spasiXM} onChange={(v) => set('spasiXM', v ?? 0)} /></Field>
           <Field label="Spasi Y (m)"><Num value={inp.spasiYM} onChange={(v) => set('spasiYM', v ?? 0)} /></Field>
           <Field label="Kedalaman (m)"><Num value={inp.kedalamanM} onChange={(v) => set('kedalamanM', v ?? 0)} /></Field>
+          {inp.basis === 'luas' && <>
           <Field label="Metode jumlah titik" hint="Pilih per proyek">
             <select value={asm.metodeTitik} onChange={(e) => setAsm({ ...asm, metodeTitik: e.target.value as MetodeTitik })}>
               <option value="luas-sel">Luas sel: luas ÷ (sx × sy)</option>
@@ -54,8 +66,9 @@ export function App() {
             <Field label="Panjang area (m)"><Num value={inp.panjangM} onChange={(v) => set('panjangM', v)} /></Field>
             <Field label="Lebar area (m)"><Num value={inp.lebarM} onChange={(v) => set('lebarM', v)} /></Field>
           </>)}
-          <Field label="Jumlah titik (manual)" hint="Kosong = otomatis"><Num value={inp.jumlahTitikManual} onChange={(v) => set('jumlahTitikManual', v)} /></Field>
           <Field label="Target meter (manual)" hint="Kosong = otomatis"><Num value={inp.targetMeterManual} onChange={(v) => set('targetMeterManual', v)} /></Field>
+          </>}
+          <Field label="Jumlah titik (manual)" hint="Kosong = otomatis"><Num value={inp.jumlahTitikManual} onChange={(v) => set('jumlahTitikManual', v)} /></Field>
         </section>
 
         <section className="card">
@@ -98,6 +111,7 @@ export function App() {
           <h2>Hasil</h2>
           {!hasil.ok ? <p className="err">{hasil.err}</p> : (<>
             <Kpi label="Jumlah titik" value={fmt(hasil.r.jumlahTitik)} tag={hasil.r.sumberTitik} />
+            {inp.basis === 'target-meter' && <Kpi label="Area setara (titik × spasi)" value={`${fmt(hasil.r.areaDipakaiHa, 1)} ha`} />}
             <Kpi label="Total meter" value={`${fmt(hasil.r.totalMeter)} m`} tag={hasil.r.sumberMeter} />
             <Kpi label="Hari efektif target" value={fmt(hasil.r.hariEfektifTarget, 1)} />
             <Kpi label={`Rig dibutuhkan (${RIG_TYPES.find((r) => r.id === inp.tipeRigAcuan)?.nama})`} value={fmt(hasil.r.rigDibutuhkan)} />

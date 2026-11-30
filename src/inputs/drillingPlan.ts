@@ -6,6 +6,8 @@ export interface FleetItem {
 }
 
 export interface DrillingPlanInput {
+  /** Patokan perencanaan: target meter (default) atau luas area. */
+  basis: 'target-meter' | 'luas';
   lokasi: string;
   luasHa: number;
   /** Area efektif (ha). Kosong = sama dengan luas. */
@@ -35,6 +37,8 @@ export interface DrillingPlanInput {
 
 /** Default dari spesifikasi v1 Bagian 2. Luas dan lokasi wajib diisi pengguna. */
 export const DEFAULT_INPUT: DrillingPlanInput = {
+  basis: 'target-meter',
+  targetMeterManual: 1000, // minimum basis simulasi, spesifikasi v1 Bagian 7
   lokasi: '',
   luasHa: 0,
   spasiXM: 50,

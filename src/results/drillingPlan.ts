@@ -24,13 +24,21 @@ export function hitungDrillingPlan(inp: DrillingPlanInput, asm: DrillingAssumpti
   const peringatan: string[] = [];
 
   let areaDipakaiHa = inp.areaEfektifHa ?? inp.luasHa;
-  if (areaDipakaiHa > inp.luasHa) {
+  if (inp.basis !== 'target-meter' && areaDipakaiHa > inp.luasHa) {
     peringatan.push('Area efektif melebihi luas; dibatasi sama dengan luas.');
     areaDipakaiHa = inp.luasHa;
   }
 
   let titikOtomatis: number;
-  if (asm.metodeTitik === 'simpul-grid') {
+  const basisMeter = inp.basis === 'target-meter';
+  if (basisMeter) {
+    // Patokan = target meter (keputusan pengguna 2026-11-30). Titik = target ÷ kedalaman.
+    const target = inp.targetMeterManual ?? 0;
+    if (inp.targetMeterManual == null) peringatan.push('Basis target meter: isi target meter.');
+    if (!(inp.kedalamanM > 0)) throw new Error('Kedalaman harus > 0');
+    titikOtomatis = Math.ceil(target / inp.kedalamanM - 1e-9);
+    areaDipakaiHa = (titikOtomatis * inp.spasiXM * inp.spasiYM) / 10_000;
+  } else if (asm.metodeTitik === 'simpul-grid') {
     if (!inp.panjangM || !inp.lebarM) {
       peringatan.push('Metode simpul grid butuh panjang dan lebar area; jumlah titik = 0.');
       titikOtomatis = 0;
@@ -51,7 +59,7 @@ export function hitungDrillingPlan(inp: DrillingPlanInput, asm: DrillingAssumpti
   const meterOtomatis = f.totalMeter(jumlahTitik, inp.kedalamanM);
   const sumberMeter: Sumber = inp.targetMeterManual != null ? 'manual' : 'otomatis';
   const totalMeter = inp.targetMeterManual ?? meterOtomatis;
-  if (sumberMeter === 'manual' && totalMeter !== meterOtomatis) {
+  if (!basisMeter && sumberMeter === 'manual' && totalMeter !== meterOtomatis) {
     peringatan.push(`Target meter manual (${totalMeter} m) berbeda dari titik × kedalaman (${meterOtomatis} m).`);
   }
 

@@ -105,3 +105,9 @@ ditambah pompa transit, bak, dan waterman.
   jarak datar. Nilai jangkauan diisi pengguna sesuai spek pompa dan kondisi lapangan.
 - **F4 — TERBUKA:** apakah pompa sudah termasuk dalam "tools 20%"? Jika ya, biaya pompa
   di modul air terhitung ganda dan harus dinolkan.
+
+## G. Patokan perencanaan (keputusan pengguna 2026-11-30)
+
+Patokan utama adalah **target meter**, bukan luas. Mode default: jumlah titik =
+target meter ÷ kedalaman (dibulatkan ke atas); area setara = titik × spasi X × spasi Y
+ditampilkan sebagai informasi (dipakai misalnya untuk survei). Mode luas tetap tersedia.

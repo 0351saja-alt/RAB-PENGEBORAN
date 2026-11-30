@@ -22,7 +22,7 @@ describe('kebutuhan rig dan durasi', () => {
 
 describe('hitungDrillingPlan', () => {
   it('100 ha default: 400 titik, 8.000 m, 27 rig Jacro 175 untuk 30 hari', () => {
-    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, luasHa: 100 }, DEFAULT_ASSUMPTIONS);
+    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, basis: 'luas', targetMeterManual: undefined, luasHa: 100 }, DEFAULT_ASSUMPTIONS);
     expect(r.jumlahTitik).toBe(400);
     expect(r.totalMeter).toBe(8000);
     expect(r.rigDibutuhkan).toBe(27); // 8000 / 300 = 26,67 → 27
@@ -38,7 +38,7 @@ describe('hitungDrillingPlan', () => {
   });
   it('produktivitas per proyek menggantikan default', () => {
     const r = hitungDrillingPlan(
-      { ...DEFAULT_INPUT, luasHa: 100, produktivitasOverride: { 'jacro-175': 250 }, alasanProduktivitas: 'Ketebalan laterit tebal' },
+      { ...DEFAULT_INPUT, basis: 'luas', targetMeterManual: undefined, luasHa: 100, produktivitasOverride: { 'jacro-175': 250 }, alasanProduktivitas: 'Ketebalan laterit tebal' },
       DEFAULT_ASSUMPTIONS,
     );
     expect(r.rigDibutuhkan).toBe(32); // 8000 / 250 = 32
@@ -48,8 +48,14 @@ describe('hitungDrillingPlan', () => {
     const r = hitungDrillingPlan({ ...DEFAULT_INPUT, luasHa: 1, produktivitasOverride: { 'jacro-175': 250 } }, DEFAULT_ASSUMPTIONS);
     expect(r.peringatan.some((p) => p.includes('tanpa alasan'))).toBe(true);
   });
+  it('basis target meter: 2.000 m @20 m = 100 titik, spasi 200×200 setara 400 ha', () => {
+    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, targetMeterManual: 2000, spasiXM: 200, spasiYM: 200 }, DEFAULT_ASSUMPTIONS);
+    expect(r.jumlahTitik).toBe(100);
+    expect(r.totalMeter).toBe(2000);
+    expect(r.areaDipakaiHa).toBe(400);
+  });
   it('area efektif tidak boleh melebihi luas', () => {
-    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, luasHa: 1, areaEfektifHa: 2 }, DEFAULT_ASSUMPTIONS);
+    const r = hitungDrillingPlan({ ...DEFAULT_INPUT, basis: 'luas', targetMeterManual: undefined, luasHa: 1, areaEfektifHa: 2 }, DEFAULT_ASSUMPTIONS);
     expect(r.areaDipakaiHa).toBe(1);
     expect(r.peringatan.some((p) => p.includes('melebihi'))).toBe(true);
   });
