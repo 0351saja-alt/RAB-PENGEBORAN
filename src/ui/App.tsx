@@ -1,9 +1,109 @@
-// Lapisan tampilan. Hanya membaca hasil dari src/results; tidak berisi formula.
+// Lapisan tampilan. Tidak berisi formula; semua angka dari src/results.
+import { useMemo, useState } from 'react';
+import { DEFAULT_INPUT, type DrillingPlanInput, type FleetItem } from '../inputs/drillingPlan';
+import { DEFAULT_ASSUMPTIONS, type DrillingAssumptions, type MetodeTitik } from '../assumptions/drillingPlan';
+import { RIG_TYPES, type RigTypeId } from '../master-data/rigs';
+import { hitungDrillingPlan } from '../results/drillingPlan';
+import './styles.css';
+
+const fmt = (n: number, d = 0) => n.toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d });
+const optNum = (v: string) => (v.trim() === '' ? undefined : Number(v));
+
 export function App() {
+  const [inp, setInp] = useState<DrillingPlanInput>({ ...DEFAULT_INPUT, luasHa: 100 });
+  const [asm, setAsm] = useState<DrillingAssumptions>(DEFAULT_ASSUMPTIONS);
+  const set = <K extends keyof DrillingPlanInput>(k: K, v: DrillingPlanInput[K]) => setInp((p) => ({ ...p, [k]: v }));
+
+  const hasil = useMemo(() => {
+    try { return { ok: true as const, r: hitungDrillingPlan(inp, asm) }; }
+    catch (e) { return { ok: false as const, err: (e as Error).message }; }
+  }, [inp, asm]);
+
+  const setFleet = (i: number, patch: Partial<FleetItem>) =>
+    set('armada', inp.armada.map((a, j) => (j === i ? { ...a, ...patch } : a)));
+
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: 16 }}>
-      <h1>RAB Pengeboran Eksplorasi</h1>
-      <p>Kerangka aplikasi. Modul akan ditambahkan bertahap.</p>
-    </main>
+    <div className="app">
+      <header><h1>Drilling Plan</h1><span>RAB Pengeboran Eksplorasi · Modul 1</span></header>
+      <main>
+        <section className="card">
+          <h2>Area & grid</h2>
+          <Field label="Lokasi proyek"><input value={inp.lokasi} onChange={(e) => set('lokasi', e.target.value)} /></Field>
+          <Field label="Luas (ha)"><Num value={inp.luasHa} onChange={(v) => set('luasHa', v ?? 0)} /></Field>
+          <Field label="Area efektif (ha)" hint="Kosong = sama dengan luas"><Num value={inp.areaEfektifHa} onChange={(v) => set('areaEfektifHa', v)} /></Field>
+          <Field label="Spasi X (m)"><Num value={inp.spasiXM} onChange={(v) => set('spasiXM', v ?? 0)} /></Field>
+          <Field label="Spasi Y (m)"><Num value={inp.spasiYM} onChange={(v) => set('spasiYM', v ?? 0)} /></Field>
+          <Field label="Kedalaman (m)"><Num value={inp.kedalamanM} onChange={(v) => set('kedalamanM', v ?? 0)} /></Field>
+          <Field label="Metode jumlah titik" hint="Belum dikonfirmasi">
+            <select value={asm.metodeTitik} onChange={(e) => setAsm({ ...asm, metodeTitik: e.target.value as MetodeTitik })}>
+              <option value="luas-sel">Luas sel: luas ÷ (sx × sy)</option>
+              <option value="simpul-grid">Simpul grid: (P/sx+1) × (L/sy+1)</option>
+            </select>
+          </Field>
+          {asm.metodeTitik === 'simpul-grid' && (<>
+            <Field label="Panjang area (m)"><Num value={inp.panjangM} onChange={(v) => set('panjangM', v)} /></Field>
+            <Field label="Lebar area (m)"><Num value={inp.lebarM} onChange={(v) => set('lebarM', v)} /></Field>
+          </>)}
+          <Field label="Jumlah titik (manual)" hint="Kosong = otomatis"><Num value={inp.jumlahTitikManual} onChange={(v) => set('jumlahTitikManual', v)} /></Field>
+          <Field label="Target meter (manual)" hint="Kosong = otomatis"><Num value={inp.targetMeterManual} onChange={(v) => set('targetMeterManual', v)} /></Field>
+        </section>
+
+        <section className="card">
+          <h2>Jadwal & rig</h2>
+          <Field label="Target durasi (hari kalender)"><Num value={inp.targetDurasiHariKalender} onChange={(v) => set('targetDurasiHariKalender', v ?? 0)} /></Field>
+          <Field label="Hari kalender / efektif per bulan">
+            <div className="row">
+              <Num value={asm.hariKalenderPerBulan} onChange={(v) => setAsm({ ...asm, hariKalenderPerBulan: v ?? 0 })} />
+              <Num value={asm.hariEfektifPerBulan} onChange={(v) => setAsm({ ...asm, hariEfektifPerBulan: v ?? 0 })} />
+            </div>
+          </Field>
+          <Field label="Jumlah shift"><Num value={inp.jumlahShift} onChange={(v) => set('jumlahShift', v ?? 1)} /></Field>
+          <Field label="Faktor produktivitas shift" hint="Belum dikonfirmasi; 1 = m/bulan sudah final"><Num value={asm.faktorShift} onChange={(v) => setAsm({ ...asm, faktorShift: v ?? 1 })} /></Field>
+          <Field label="Rig acuan kebutuhan">
+            <RigSelect value={inp.tipeRigAcuan} onChange={(v) => set('tipeRigAcuan', v)} />
+          </Field>
+          <h3>Armada (mixed fleet)</h3>
+          {inp.armada.map((a, i) => (
+            <div className="row" key={i}>
+              <RigSelect value={a.tipe} onChange={(v) => setFleet(i, { tipe: v })} />
+              <Num value={a.jumlah} onChange={(v) => setFleet(i, { jumlah: v ?? 0 })} />
+              <button onClick={() => set('armada', inp.armada.filter((_, j) => j !== i))} aria-label="Hapus">✕</button>
+            </div>
+          ))}
+          <button onClick={() => set('armada', [...inp.armada, { tipe: 'jacro-175', jumlah: 1 }])}>+ Tambah rig</button>
+          <Field label="Topografi"><input value={inp.topografi} onChange={(e) => set('topografi', e.target.value)} /></Field>
+          <Field label="Akses"><input value={inp.akses} onChange={(e) => set('akses', e.target.value)} /></Field>
+        </section>
+
+        <section className="card result">
+          <h2>Hasil</h2>
+          {!hasil.ok ? <p className="err">{hasil.err}</p> : (<>
+            <Kpi label="Jumlah titik" value={fmt(hasil.r.jumlahTitik)} tag={hasil.r.sumberTitik} />
+            <Kpi label="Total meter" value={`${fmt(hasil.r.totalMeter)} m`} tag={hasil.r.sumberMeter} />
+            <Kpi label="Hari efektif target" value={fmt(hasil.r.hariEfektifTarget, 1)} />
+            <Kpi label={`Rig dibutuhkan (${RIG_TYPES.find((r) => r.id === inp.tipeRigAcuan)?.nama})`} value={fmt(hasil.r.rigDibutuhkan)} />
+            <Kpi label="Kapasitas armada" value={`${fmt(hasil.r.kapasitasHarianArmada, 1)} m/hari`} />
+            <Kpi label="Durasi armada" value={`${fmt(hasil.r.durasiHariKalender, 1)} hari kalender`} tag={hasil.r.memenuhiTarget ? 'sesuai target' : 'lewat target'} warn={!hasil.r.memenuhiTarget} />
+            <ul className="warn">{hasil.r.peringatan.map((p) => <li key={p}>{p}</li>)}</ul>
+          </>)}
+          <p className="src">Produktivitas: Jacro 175 = 300, Jacro 200 = 330, MD = 200 m/bulan (spesifikasi v1).</p>
+        </section>
+      </main>
+    </div>
   );
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <label className="field"><span>{label}{hint && <em> · {hint}</em>}</span>{children}</label>;
+}
+function Num({ value, onChange }: { value?: number; onChange: (v: number | undefined) => void }) {
+  return <input type="number" inputMode="decimal" value={value ?? ''} onChange={(e) => onChange(optNum(e.target.value))} />;
+}
+function RigSelect({ value, onChange }: { value: RigTypeId; onChange: (v: RigTypeId) => void }) {
+  return <select value={value} onChange={(e) => onChange(e.target.value as RigTypeId)}>
+    {RIG_TYPES.map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
+  </select>;
+}
+function Kpi({ label, value, tag, warn }: { label: string; value: string; tag?: string; warn?: boolean }) {
+  return <div className="kpi"><span>{label}</span><strong>{value}</strong>{tag && <small className={warn ? 'bad' : ''}>{tag}</small>}</div>;
 }

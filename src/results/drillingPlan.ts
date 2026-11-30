@@ -1,0 +1,82 @@
+import type { DrillingPlanInput } from '../inputs/drillingPlan';
+import type { DrillingAssumptions } from '../assumptions/drillingPlan';
+import { getRig } from '../master-data/rigs';
+import * as f from '../formulas/drillingPlan';
+
+export type Sumber = 'otomatis' | 'manual';
+
+export interface DrillingPlanResult {
+  areaDipakaiHa: number;
+  jumlahTitik: number;
+  sumberTitik: Sumber;
+  totalMeter: number;
+  sumberMeter: Sumber;
+  hariEfektifTarget: number;
+  rigDibutuhkan: number;
+  kapasitasHarianArmada: number;
+  durasiHariEfektif: number;
+  durasiHariKalender: number;
+  memenuhiTarget: boolean;
+  peringatan: string[];
+}
+
+export function hitungDrillingPlan(inp: DrillingPlanInput, asm: DrillingAssumptions): DrillingPlanResult {
+  const peringatan: string[] = [];
+
+  let areaDipakaiHa = inp.areaEfektifHa ?? inp.luasHa;
+  if (areaDipakaiHa > inp.luasHa) {
+    peringatan.push('Area efektif melebihi luas; dibatasi sama dengan luas.');
+    areaDipakaiHa = inp.luasHa;
+  }
+
+  let titikOtomatis: number;
+  if (asm.metodeTitik === 'simpul-grid') {
+    if (!inp.panjangM || !inp.lebarM) {
+      peringatan.push('Metode simpul grid butuh panjang dan lebar area; jumlah titik = 0.');
+      titikOtomatis = 0;
+    } else {
+      titikOtomatis = f.titikSimpulGrid(inp.panjangM, inp.lebarM, inp.spasiXM, inp.spasiYM);
+      const luasDimensi = (inp.panjangM * inp.lebarM) / 10_000;
+      if (Math.abs(luasDimensi - areaDipakaiHa) > 0.01 * Math.max(areaDipakaiHa, 1e-9)) {
+        peringatan.push(`Panjang × lebar (${luasDimensi.toFixed(2)} ha) tidak sama dengan area yang dipakai (${areaDipakaiHa} ha).`);
+      }
+    }
+  } else {
+    titikOtomatis = f.titikLuasSel(areaDipakaiHa, inp.spasiXM, inp.spasiYM);
+  }
+
+  const sumberTitik: Sumber = inp.jumlahTitikManual != null ? 'manual' : 'otomatis';
+  const jumlahTitik = inp.jumlahTitikManual ?? titikOtomatis;
+
+  const meterOtomatis = f.totalMeter(jumlahTitik, inp.kedalamanM);
+  const sumberMeter: Sumber = inp.targetMeterManual != null ? 'manual' : 'otomatis';
+  const totalMeter = inp.targetMeterManual ?? meterOtomatis;
+  if (sumberMeter === 'manual' && totalMeter !== meterOtomatis) {
+    peringatan.push(`Target meter manual (${totalMeter} m) berbeda dari titik × kedalaman (${meterOtomatis} m).`);
+  }
+
+  const hariEfektifTarget = f.hariEfektif(inp.targetDurasiHariKalender, asm.hariEfektifPerBulan, asm.hariKalenderPerBulan);
+  const harian = (tipe: DrillingPlanInput['tipeRigAcuan']) =>
+    f.produktivitasHarian(getRig(tipe).data.produktivitasMPerBulan, asm.hariEfektifPerBulan, asm.faktorShift);
+
+  const rigDibutuhkan = f.kebutuhanRig(totalMeter, harian(inp.tipeRigAcuan), hariEfektifTarget);
+
+  const kapasitasHarianArmada = inp.armada.reduce((s, a) => s + a.jumlah * harian(a.tipe), 0);
+  let durasiEf = 0;
+  if (totalMeter > 0) {
+    if (kapasitasHarianArmada > 0) durasiEf = f.durasiHariEfektif(totalMeter, kapasitasHarianArmada);
+    else peringatan.push('Armada belum dipilih; durasi tidak dapat dihitung.');
+  }
+  const durasiKal = f.hariKalenderDariEfektif(durasiEf, asm.hariEfektifPerBulan, asm.hariKalenderPerBulan);
+  const memenuhiTarget = kapasitasHarianArmada > 0 && durasiKal <= inp.targetDurasiHariKalender + 1e-9;
+  if (kapasitasHarianArmada > 0 && !memenuhiTarget) {
+    peringatan.push('Armada terpilih tidak memenuhi target durasi.');
+  }
+  peringatan.push('Durasi belum termasuk moving antar titik, setup, dan mob/demob.');
+
+  return {
+    areaDipakaiHa, jumlahTitik, sumberTitik, totalMeter, sumberMeter, hariEfektifTarget,
+    rigDibutuhkan, kapasitasHarianArmada, durasiHariEfektif: durasiEf, durasiHariKalender: durasiKal,
+    memenuhiTarget, peringatan,
+  };
+}
