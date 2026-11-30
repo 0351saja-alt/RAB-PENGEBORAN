@@ -9,7 +9,7 @@ export interface DrillingAssumptions {
   hariEfektifPerBulan: number;  // spesifikasi: 26
   /** SEMENTARA (A4): pengali produktivitas per shift tambahan. 1 = produktivitas bulanan sudah final. */
   faktorShift: number;
-  /** SEMENTARA (A1): metode hitung jumlah titik. */
+  /** A1 (diputuskan): metode hitung jumlah titik, dipilih per proyek. */
   metodeTitik: MetodeTitik;
 }
 

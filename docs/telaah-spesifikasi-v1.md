@@ -5,7 +5,7 @@ Status setiap butir: **TERBUKA** (butuh keputusan pengguna), **ASUMSI SEMENTARA*
 
 ## A. Drilling Plan
 
-### A1. Metode hitung jumlah titik — TERBUKA (paling berdampak)
+### A1. Metode hitung jumlah titik — DIPUTUSKAN 2026-11-30: keduanya tersedia, dipilih per proyek
 "Berdasarkan luas dan spasi" bisa berarti dua hal yang hasilnya jauh berbeda:
 
 | Metode | Rumus | 1 ha (100×100 m), spasi 50×50 |
@@ -17,8 +17,8 @@ Selisihnya 125% pada area kecil dan mengecil pada area besar (100 ha: 400 vs 441
 Metode simpul grid butuh dimensi atau polygon, bukan hanya luas. Pada area tidak
 beraturan, hanya polygon + grid clipping yang benar-benar akurat.
 
-**Asumsi sementara di kode:** kedua metode tersedia; default "luas sel" karena hanya
-itu yang bisa dihitung dari luas saja. Ini harus dikonfirmasi.
+**Keputusan pengguna:** kedua metode tersedia sebagai dropdown dan dipilih per proyek.
+Default "luas sel" karena hanya itu yang bisa dihitung dari luas saja.
 
 ### A2. Luas vs area efektif — ASUMSI SEMENTARA
 Titik dihitung dari **area efektif** (ha). Jika kosong, area efektif = luas.

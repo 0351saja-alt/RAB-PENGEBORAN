@@ -34,7 +34,7 @@ export function App() {
           <Field label="Spasi X (m)"><Num value={inp.spasiXM} onChange={(v) => set('spasiXM', v ?? 0)} /></Field>
           <Field label="Spasi Y (m)"><Num value={inp.spasiYM} onChange={(v) => set('spasiYM', v ?? 0)} /></Field>
           <Field label="Kedalaman (m)"><Num value={inp.kedalamanM} onChange={(v) => set('kedalamanM', v ?? 0)} /></Field>
-          <Field label="Metode jumlah titik" hint="Belum dikonfirmasi">
+          <Field label="Metode jumlah titik" hint="Pilih per proyek">
             <select value={asm.metodeTitik} onChange={(e) => setAsm({ ...asm, metodeTitik: e.target.value as MetodeTitik })}>
               <option value="luas-sel">Luas sel: luas ÷ (sx × sy)</option>
               <option value="simpul-grid">Simpul grid: (P/sx+1) × (L/sy+1)</option>
