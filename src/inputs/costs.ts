@@ -19,7 +19,12 @@ export interface CostInput {
   hmPerMoving?: number;
   /** null = otomatis dari spasi; true/false = manual override. */
   excavatorManual: boolean | null;
-  campCateringPerOrangPerHari?: number;
+  /** Makan 3×/hari (Rp/orang/hari). */
+  makanPerOrangPerHari?: number;
+  /** Sewa mess/camp (Rp/bulan, lump sum proyek). */
+  campPerBulan?: number;
+  /** Harga LV sudah termasuk driver. */
+  lvTermasukDriver: boolean;
   /** Biaya lump sum lain (Rp per proyek). */
   lainLain: { nama: string; nilai?: number }[];
   /** Total mob + demob (Rp), sampai worksheet mob/demob dibangun. */
@@ -48,6 +53,7 @@ export const DEFAULT_COST_INPUT: CostInput = {
   gajiPerBulan: {},
   excavatorManual: null,
   rentalTermasukTools: false,
+  lvTermasukDriver: false,
   personelTermasukRental: [],
   air: { jalur: 'per-rig', watermanPerTransitPerShift: 1 },
   lainLain: [

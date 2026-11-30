@@ -47,7 +47,9 @@ export function CostPanel({ c, setC, r, err, adaMD }: Props) {
         <F label="HM per moving titik"><N v={c.hmPerMoving} on={(v) => upd('hmPerMoving', v)} /></F>
         <F label="Solar excavator (liter/HM)"><N v={c.solarLiterPerHMExcavator} on={(v) => upd('solarLiterPerHMExcavator', v)} /></F>
       </>)}
-      <F label="Mess/camp & catering 3×/hari (Rp/orang/hari)"><N v={c.campCateringPerOrangPerHari} on={(v) => upd('campCateringPerOrangPerHari', v)} /></F>
+      <F label="Makan 3×/hari (Rp/orang/hari)"><N v={c.makanPerOrangPerHari} on={(v) => upd('makanPerOrangPerHari', v)} /></F>
+      <F label="Mess/camp (Rp/bulan)"><N v={c.campPerBulan} on={(v) => upd('campPerBulan', v)} /></F>
+      <label className="check"><input type="checkbox" checked={c.lvTermasukDriver} onChange={(e) => upd('lvTermasukDriver', e.target.checked)} /> Sewa LV sudah termasuk driver</label>
       <h3>Lain-lain (lump sum per proyek)</h3>
       {c.lainLain.map((l, i) => (
         <F key={i} label={l.nama}><N v={l.nilai} on={(v) => upd('lainLain', c.lainLain.map((x, j) => (j === i ? { ...x, nilai: v } : x)))} /></F>

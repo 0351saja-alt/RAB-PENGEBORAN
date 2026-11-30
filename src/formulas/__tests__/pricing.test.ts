@@ -36,7 +36,7 @@ describe('hitungHarga', () => {
     ...DEFAULT_COST_INPUT,
     gajiPerBulan: Object.fromEntries(['driller','asst-driller','crew','wsg','asst-wsg','mekanik','helper','admin','driver','pjo','db-geologist'].map((k) => [k, 5_000_000])),
     bebanTambahanPersen: 0, solarLiterPerHariRig: 0, solarLiterPerHariLV: 0, hargaSolarPerLiter: 0,
-    campCateringPerOrangPerHari: 0, lainLain: [], mobDemob: 50_000_000,
+    makanPerOrangPerHari: 0, campPerBulan: 0, lainLain: [], mobDemob: 50_000_000,
     overheadPersen: 10, contingencyPersen: 5, marginPersen: 20, pajakPersen: 11,
   };
 
@@ -62,6 +62,14 @@ describe('hitungHarga', () => {
     expect(r.rincian.some((x) => x.item.startsWith('Tools'))).toBe(false);
     expect(r.rincian.find((x) => x.item.startsWith('Driller'))!.nilai).toBe(0);
     expect(r.totalPersonel).toBe(18); // tetap dihitung untuk camp
+  });
+
+  it('makan per orang per hari + camp per bulan; LV termasuk driver', () => {
+    const r = hitungHarga(plan, DEFAULT_ASSUMPTIONS, r0, { ...lengkap, makanPerOrangPerHari: 150_000, campPerBulan: 20_000_000, lvTermasukDriver: true });
+    const bulan = r0.durasiHariKalender / 30;
+    expect(r.rincian.find((x) => x.item === 'Makan 3×/hari')!.nilai).toBeCloseTo(18 * r0.durasiHariKalender * 150_000);
+    expect(r.rincian.find((x) => x.item === 'Mess/camp')!.nilai).toBeCloseTo(20_000_000 * bulan);
+    expect(r.rincian.find((x) => x.item.startsWith('Driver LV'))!.nilai).toBe(0);
   });
 
   it('total all-in = total versi terpisah (tanpa double counting)', () => {

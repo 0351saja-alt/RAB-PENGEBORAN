@@ -59,6 +59,10 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
     const n = jumlahPersonel(j.jumlahPerBasis, j.basis, rig, inp.jumlahShift, lv);
     if (n === 0) continue;
     totalPersonel += n;
+    if (j.id === 'driver' && c.lvTermasukDriver) {
+      add('Manpower', 'Driver LV (termasuk sewa LV)', `${n} org`, 0);
+      continue;
+    }
     if (c.personelTermasukRental.includes(j.id)) {
       add('Manpower', `${j.nama} (termasuk rental)`, `${n} org`, 0);
       continue;
@@ -68,7 +72,7 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
   }
 
   // LV (unit saja; driver di manpower, BBM di bawah)
-  add('Operasional', 'LV 4x4 (tanpa driver & BBM)', `${lv} unit`, lv * TARIF.lvPerBulan.data * bulan);
+  add('Operasional', c.lvTermasukDriver ? 'LV 4x4 (termasuk driver, tanpa BBM)' : 'LV 4x4 (tanpa driver & BBM)', `${lv} unit`, lv * TARIF.lvPerBulan.data * bulan);
 
   // Excavator
   const otomatis = Math.max(inp.spasiXM, inp.spasiYM) > TARIF.batasSpasiTanpaExcavatorM.data;
@@ -111,8 +115,10 @@ export function hitungHarga(inp: DrillingPlanInput, asm: DrillingAssumptions, pl
   }
 
   // Camp & catering (semua personel, hari kalender)
-  const camp = need('Mess/camp & catering 3×/hari (Rp/orang/hari)', c.campCateringPerOrangPerHari);
-  add('Operasional', 'Mess/camp & catering', `${totalPersonel} org × ${hariKal.toFixed(1)} hari`, totalPersonel * hariKal * camp, c.campCateringPerOrangPerHari != null);
+  const makan = need('Makan 3×/hari (Rp/orang/hari)', c.makanPerOrangPerHari);
+  add('Operasional', 'Makan 3×/hari', `${totalPersonel} org × ${hariKal.toFixed(1)} hari`, totalPersonel * hariKal * makan, c.makanPerOrangPerHari != null);
+  const camp = need('Mess/camp (Rp/bulan)', c.campPerBulan);
+  add('Operasional', 'Mess/camp', `${bulan.toFixed(2)} bln`, camp * bulan, c.campPerBulan != null);
 
   for (const l of c.lainLain) {
     add('Lain-lain', l.nama, 'lump sum', need(l.nama, l.nilai), l.nilai != null);
